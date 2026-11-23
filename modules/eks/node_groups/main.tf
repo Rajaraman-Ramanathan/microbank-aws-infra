@@ -1,3 +1,4 @@
+
 resource "aws_eks_node_group" "this" {
   for_each = var.node_groups
 
@@ -14,27 +15,21 @@ resource "aws_eks_node_group" "this" {
 
   instance_types = each.value.instance_types
   capacity_type  = each.value.capacity_type
-  disk_size      = each.value.disk_size
 
-  # -----------------------------
   # Scaling
-  # -----------------------------
   scaling_config {
     desired_size = each.value.desired_size
     min_size     = each.value.min_size
     max_size     = each.value.max_size
   }
 
-  # -----------------------------
-  # Labels (for scheduling)
-  # -----------------------------
+  # Labels
   labels = each.value.labels
 
-  # -----------------------------
-  # Taints (for isolation)
-  # -----------------------------
+  # Taints
   dynamic "taint" {
     for_each = each.value.taints
+
     content {
       key    = taint.value.key
       value  = taint.value.value
@@ -42,9 +37,7 @@ resource "aws_eks_node_group" "this" {
     }
   }
 
-  # -----------------------------
-  # Update Strategy (Production)
-  # -----------------------------
+  # Update strategy
   update_config {
     max_unavailable = 1
   }

@@ -1,35 +1,38 @@
 variable "cluster_name" {
-  description = "EKS cluster name"
-  type        = string
+  type = string
 }
 
 variable "namespace" {
-  description = "Kubernetes namespace"
-  type        = string
+  type = string
 }
 
 variable "service_account" {
-  description = "Kubernetes service account name"
-  type        = string
+  type = string
+}
+
+variable "role_name" {
+  type = string
+
+  validation {
+    condition     = length(var.role_name) >= 1 && length(var.role_name) <= 64
+    error_message = "IAM role name must be between 1 and 64 characters."
+  }
 }
 
 variable "oidc_provider_arn" {
-  description = "OIDC provider ARN"
-  type        = string
+  type = string
 }
 
 variable "oidc_provider_url" {
-  description = "OIDC provider URL"
-  type        = string
+  type = string
 }
 
 variable "policy_arns" {
-  description = "List of IAM policies to attach"
-  type        = list(string)
+  type    = list(string)
+  default = []
 }
 
 variable "tags" {
-  description = "Common tags"
-  type        = map(string)
-  default     = {}
+  type    = map(string)
+  default = {}
 }

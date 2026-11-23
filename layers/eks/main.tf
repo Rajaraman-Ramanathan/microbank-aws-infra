@@ -31,6 +31,8 @@ module "launch_template" {
   cluster_name           = var.cluster_name
   node_security_group_id = data.terraform_remote_state.network.outputs.eks_node_sg_id
 
+  disk_size = 50
+
   tags = local.common_tags
 }
 
@@ -49,6 +51,7 @@ module "irsa_external_dns" {
   cluster_name      = var.cluster_name
   namespace         = "kube-system"
   service_account   = "external-dns-sa"
+  role_name         = "microbank-prod-extdns"
   oidc_provider_arn = module.oidc.arn
   oidc_provider_url = module.oidc.url
 
@@ -67,6 +70,7 @@ module "irsa_alb" {
   cluster_name      = var.cluster_name
   namespace         = "kube-system"
   service_account   = "aws-load-balancer-controller-sa"
+  role_name         = "microbank-prod-alb"
   oidc_provider_arn = module.oidc.arn
   oidc_provider_url = module.oidc.url
 
@@ -85,6 +89,7 @@ module "irsa_ebs_csi" {
   cluster_name      = var.cluster_name
   namespace         = "kube-system"
   service_account   = "ebs-csi-controller-sa"
+  role_name         = "microbank-prod-ebs-csi"
   oidc_provider_arn = module.oidc.arn
   oidc_provider_url = module.oidc.url
 
@@ -103,6 +108,7 @@ module "irsa_external_secrets" {
   cluster_name      = var.cluster_name
   namespace         = "external-secrets"
   service_account   = "external-secrets-sa"
+  role_name         = "microbank-prod-external-secrets"
   oidc_provider_arn = module.oidc.arn
   oidc_provider_url = module.oidc.url
 

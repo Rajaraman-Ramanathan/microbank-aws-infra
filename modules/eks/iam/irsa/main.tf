@@ -1,3 +1,4 @@
+
 data "aws_iam_policy_document" "assume_role" {
   statement {
     effect = "Allow"
@@ -7,7 +8,18 @@ data "aws_iam_policy_document" "assume_role" {
       identifiers = [var.oidc_provider_arn]
     }
 
-    actions = ["sts:AssumeRoleWithWebIdentity"]
+    actions = [
+      "sts:AssumeRoleWithWebIdentity"
+    ]
+
+    condition {
+      test     = "StringEquals"
+      variable = "${replace(var.oidc_provider_url, "https://", "")}:aud"
+
+      values = [
+        "sts.amazonaws.com"
+      ]
+    }
 
     condition {
       test     = "StringEquals"
@@ -21,7 +33,7 @@ data "aws_iam_policy_document" "assume_role" {
 }
 
 resource "aws_iam_role" "this" {
-  name               = "${var.cluster_name}-${var.namespace}-${var.service_account}"
+  name               = var.role_name
   assume_role_policy = data.aws_iam_policy_document.assume_role.json
 
   tags = var.tags
