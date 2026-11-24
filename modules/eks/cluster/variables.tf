@@ -25,7 +25,7 @@ variable "endpoint_private_access" {
 
 variable "endpoint_public_access" {
   type    = bool
-  default = false
+  default = true
 }
 
 variable "kms_key_arn" {
@@ -34,4 +34,9 @@ variable "kms_key_arn" {
 
 variable "tags" {
   type = map(string)
+}
+
+variable "public_access_cidrs" {
+  description = "Public IPv4 CIDRs allowed to access the EKS API endpoint"
+  type        = list(string)
 }

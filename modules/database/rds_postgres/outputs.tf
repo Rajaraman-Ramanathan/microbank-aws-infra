@@ -1,23 +1,20 @@
-output "endpoint" {
+
+output "db_instance_id" {
+  value = aws_db_instance.this.id
+}
+
+output "db_endpoint" {
   value = aws_db_instance.this.endpoint
 }
 
-output "port" {
-  value = aws_db_instance.this.port
-}
-
-output "security_group_id" {
-  value = aws_security_group.rds.id
-}
-
-output "master_secret_arn" {
-  value = aws_secretsmanager_secret.master.arn
-}
-
-output "address" {
+output "db_address" {
   value = aws_db_instance.this.address
 }
 
-output "db_instance_identifier" {
-  value = aws_db_instance.this.identifier
+output "db_port" {
+  value = aws_db_instance.this.port
+}
+
+output "db_name" {
+  value = aws_db_instance.this.db_name
 }
