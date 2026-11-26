@@ -5,7 +5,7 @@ module "eks_cluster" {
   cluster_name              = var.cluster_name
   cluster_version           = var.cluster_version
   private_subnet_ids        = data.terraform_remote_state.network.outputs.private_subnet_ids
-  public_access_cidrs       = ["27.5.81.241/32"]
+  public_access_cidrs       = ["27.5.91.222/32"]
   cluster_role_arn          = data.terraform_remote_state.iam.outputs.cluster_role_arn
   cluster_security_group_id = data.terraform_remote_state.network.outputs.eks_cluster_sg_id
   kms_key_arn               = data.terraform_remote_state.security.outputs.kms_key_arn

@@ -2,22 +2,40 @@ data "aws_iam_policy_document" "bucket_policy" {
   count = var.enable_bucket_policy ? 1 : 0
 
   statement {
-    sid    = "AllowAccess"
+    sid    = "AllowBucketListing"
     effect = "Allow"
+
     actions = [
-      "s3:GetObject",
-      "s3:PutObject",
       "s3:ListBucket"
     ]
+
+    resources = [
+      aws_s3_bucket.this.arn
+    ]
+
     principals {
       type        = "AWS"
       identifiers = var.allowed_principals
     }
+  }
+
+  statement {
+    sid    = "AllowObjectAccess"
+    effect = "Allow"
+
+    actions = [
+      "s3:GetObject",
+      "s3:PutObject"
+    ]
 
     resources = [
-      aws_s3_bucket.this.arn,
       "${aws_s3_bucket.this.arn}/*"
     ]
+
+    principals {
+      type        = "AWS"
+      identifiers = var.allowed_principals
+    }
   }
 }
 
@@ -62,6 +80,7 @@ resource "aws_s3_bucket_public_access_block" "this" {
 }
 
 resource "aws_s3_bucket_lifecycle_configuration" "this" {
+  count  = length(local.lifecycle_rules_final) > 0 ? 1 : 0
   bucket = aws_s3_bucket.this.id
 
   dynamic "rule" {

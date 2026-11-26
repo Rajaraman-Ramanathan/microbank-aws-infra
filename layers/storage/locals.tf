@@ -1,5 +1,5 @@
 locals {
-    common_tags = {
+  common_tags = {
     Environment = "prod"
     Project     = "microbank"
   }
