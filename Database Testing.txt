@@ -1,0 +1,78 @@
+*) EKS to DB connectivity test:
+1. verify eks health:
+   kubectl get nodes -o wide
+   kubectl get pods -A
+   kubectl get services -A
+
+2. Get RDS endpoint:
+   aws rds describe-db-instances \
+  --region ap-south-1 \
+  --db-instance-identifier microbank-postgres \
+  --query "DBInstances[0].{Endpoint:Endpoint.Address,Port:Endpoint.Port,Status:DBInstanceStatus,MultiAZ:MultiAZ,Database:DBName}" \
+  --output table
+
+3. Start a temporary PostgreSQL client pod:
+   kubectl create namespace db-connectivity-test
+
+   kubectl run postgres-client \
+   --namespace db-connectivity-test \
+   --image=postgres:17-alpine \
+   --restart=Never \
+   --command -- sleep 3600
+
+   kubectl get pods -n db-connectivity-test -w
+
+   kubectl exec -it postgres-client -n db-connectivity-test -- sh
+
+4. Test DNS and TCP connectivity:
+   export RDS_HOST="microbank-postgres.cb448omk2k1f.ap-south-1.rds.amazonaws.com"
+   
+   nslookup "$RDS_HOST"
+
+   If, nslookup is not available
+   getent hosts "$RDS_HOST"
+
+   Now test TCP connectivity
+   pg_isready -h "$RDS_HOST" -p 5432
+   expected result,
+   YOUR_RDS_ENDPOINT:5432 - accepting connections
+
+5. Test actual PostgreSQL authentication:
+   aws rds describe-db-instances \
+   --region ap-south-1 \
+   --db-instance-identifier microbank-postgres \
+   --query "DBInstances[0].MasterUserSecret.SecretArn" \
+   --output text
+
+   open Secrets Manager, locate that secret, and retrieve its password. Keep the password private.
+   nP91EH8<JtA-pT0jFhb)#1ZhaXJl
+
+   Back inside the PostgreSQL client pod, run:
+   psql \
+   -h "$RDS_HOST" \
+   -p 5432 \
+   -U postgres \
+   -d microbank \
+   -W \
+   "sslmode=require"
+   
+   NOTE: Same as above in one line
+   psql "host=$RDS_HOST port=5432 dbname=microbank user=postgres sslmode=require" -W
+
+  Enter the retrieved password when prompted.
+
+  If authentication succeeds, you should see a PostgreSQL prompt:
+  microbank=>
+
+  Execute these SQL statements:
+  SELECT version();
+  SELECT current_database();
+  SELECT current_user;
+  SELECT now();
+  \conninfo
+
+  exit the postgresql
+  \q
+
+6. Clean up the temporary test pod:
+   kubectl delete namespace db-connectivity-test

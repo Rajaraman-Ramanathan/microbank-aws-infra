@@ -1,0 +1,21 @@
+*) To identify desktop ip address. Run from powershell
+(Invoke-RestMethod -Uri "https://checkip.amazonaws.com").Trim()
+
+vpc - 64
+iam - 6
+dns - 2
+security - 9
+eks - 16
+database - 2
+
+ns-1967.awsdns-53.co.uk.
+ns-326.awsdns-40.com.
+ns-1101.awsdns-09.org.
+ns-585.awsdns-09.net.
+
+aws secretsmanager delete-secret --secret-id microbank-db-credentials --force-delete-without-recovery --region ap-south-1
+
+aws eks update-kubeconfig --region ap-south-1 --name microbank-prod-cluster
+
+aws eks describe-cluster --region ap-south-1 --name microbank-prod-cluster --query "cluster.resourcesVpcConfig.{PublicAccess:endpointPublicAccess,PrivateAccess:endpointPrivateAccess,PublicCIDRs:publicAccessCidrs}"
+
