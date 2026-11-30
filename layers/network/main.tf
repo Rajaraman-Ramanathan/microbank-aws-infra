@@ -286,8 +286,8 @@ module "amazonmq_sg" {
 
   ingress_rules = [
     {
-      from_port = 5672
-      to_port   = 5672
+      from_port = 5671
+      to_port   = 5671
       protocol  = "tcp"
 
       source_security_group_ids = [
