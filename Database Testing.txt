@@ -76,3 +76,76 @@
 
 6. Clean up the temporary test pod:
    kubectl delete namespace db-connectivity-test
+
+*) Application Database Creation Steps:
+1. Follow same steps upto step 4 as above.
+
+2. Test actual PostgreSQL authentication:
+   aws rds describe-db-instances \
+   --region ap-south-1 \
+   --db-instance-identifier microbank-postgres \
+   --query "DBInstances[0].MasterUserSecret.SecretArn" \
+   --output text
+
+   open Secrets Manager, locate that secret, and retrieve its password. Keep the password private.
+   nP91EH8<JtA-pT0jFhb)#1ZhaXJl
+
+   Back inside the PostgreSQL client pod, run:
+   
+   psql "host=$RDS_HOST port=5432 dbname=postgres user=postgres sslmode=require" -W
+
+  Enter the retrieved master password when prompted.
+
+  If authentication succeeds, you should see a PostgreSQL prompt:
+  postgres=>
+
+3. Create five postgreSQL users:
+   Run following commands in psql:
+   CREATE ROLE account_user LOGIN;
+   CREATE ROLE auth_user LOGIN;
+   CREATE ROLE transaction_user LOGIN;
+   CREATE ROLE document_user LOGIN;
+   CREATE ROLE keycloak_user LOGIN;
+
+   Now assign a separate strong password to each user:
+   \password account_user
+   \password auth_user
+   \password transaction_user
+   \password document_user
+   \password keycloak_user
+
+4. Create Databases:
+   CREATE DATABASE account_db OWNER account_user;
+   CREATE DATABASE auth_db OWNER auth_user;
+   CREATE DATABASE transaction_db OWNER transaction_user;
+   CREATE DATABASE document_db OWNER document_user;
+   CREATE DATABASE keycloak_db OWNER keycloak_user;
+
+5. Verify Database creation:
+   /l
+   you should see,
+   account_db
+   auth_db
+   transaction_db
+   document_db
+   keycloak_db
+
+   List users:
+   /du
+   You should see all five application users.
+
+   To check database ownership:
+   SELECT
+    datname AS database_name,
+    pg_catalog.pg_get_userbyid(datdba) AS database_owner
+FROM pg_database
+WHERE datname IN (
+    'account_db',
+    'auth_db',
+    'transaction_db',
+    'document_db',
+    'keycloak_db'
+)
+ORDER BY datname;
+
+Note: database username, password, host, port, database must be created by terraform
